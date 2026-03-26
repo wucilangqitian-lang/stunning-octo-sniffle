@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIはミステリーがお好き？ Season 2 — Episode 1</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700;900&family=M+PLUS+1+Code:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #14100c;
+  --paper: #faf7f2;
+  --paper2: #ede8da;
+  --rose: #9a3040;
+  --rose2: #c85060;
+  --rose-light: #fdf0f2;
+  --gold: #9a7820;
+  --blue: #204868;
+  --green: #1e5838;
+  --muted: #7a7060;
+  --rule: #cec5ae;
+  --ai-bg: #edf2f8;
+  --human: #fefcf8;
+  --ryo-bg: #f5eddc;
+  --warm: #fdf6ea;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:'Noto Serif JP',serif;min-height:100vh}
+
+/* ===== COVER ===== */
+#cover{
+  min-height:100vh;
+  background:#100c10;
+  color:var(--paper);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:48px 28px;text-align:center;position:relative;overflow:hidden;
+}
+
+/* 雨の演出 */
+.rain-layer{
+  position:absolute;inset:0;pointer-events:none;overflow:hidden;
+}
+.raindrop{
+  position:absolute;top:-20px;
+  width:1px;background:linear-gradient(to bottom,transparent,rgba(180,200,255,0.3));
+  animation:fall linear infinite;
+  border-radius:1px;
+}
+@keyframes fall{from{transform:translateY(0)}to{transform:translateY(110vh)}}
+
+/* 街灯の光 */
+.streetlight{
+  position:absolute;bottom:0;left:30%;
+  width:4px;height:200px;background:rgba(255,255,255,0.06);
+}
+.streetlight::before{
+  content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:60px;height:60px;
+  background:radial-gradient(ellipse,rgba(255,230,150,0.15) 0%,transparent 70%);
+  border-radius:50%;
+}
+
+.cover-s2-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(154,48,64,0.2);border:1px solid rgba(154,48,64,0.5);
+  border-radius:100px;padding:5px 18px;
+  font-family:'M PLUS 1 Code',monospace;font-size:10px;letter-spacing:0.3em;
+  color:#e88090;margin-bottom:20px;
+  opacity:0;animation:fadeUp 0.5s 0.3s forwards;
+}
+
+.cover-ep{font-family:'M PLUS 1 Code',monospace;font-size:11px;letter-spacing:0.3em;color:rgba(255,255,255,0.22);margin-bottom:18px;opacity:0;animation:fadeUp 0.4s 0.5s forwards}
+
+.cover-title{font-size:clamp(24px,5.5vw,48px);font-weight:900;line-height:1.45;margin-bottom:14px;opacity:0;animation:fadeUp 0.7s 0.7s forwards}
+.cover-title .hl-rose{color:#f08090}
+.cover-title .hl-soft{color:rgba(250,247,242,0.7)}
+
+.cover-sub{font-size:13px;color:rgba(250,247,242,0.32);letter-spacing:0.12em;margin-bottom:44px;opacity:0;animation:fadeUp 0.5s 1.0s forwards}
+
+.cover-intro{
+  max-width:440px;text-align:left;
+  background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);
+  border-radius:8px;padding:20px 24px;
+  font-size:13px;line-height:2;color:rgba(250,247,242,0.6);
+  margin-bottom:44px;opacity:0;animation:fadeUp 0.6s 1.2s forwards;
+}
+.cover-intro .ci-label{font-family:'M PLUS 1 Code',monospace;font-size:9px;letter-spacing:0.3em;color:rgba(154,48,64,0.8);display:block;margin-bottom:8px}
+
+.cover-btn{
+  background:var(--rose);color:white;border:none;
+  padding:16px 52px;font-family:'M PLUS 1 Code',monospace;
+  font-size:13px;letter-spacing:0.25em;cursor:pointer;border-radius:2px;
+  opacity:0;animation:fadeUp 0.5s 1.5s forwards;transition:all 0.25s;
+}
+.cover-btn:hover{background:#7a2030;transform:translateY(-2px);box-shadow:0 8px 28px rgba(154,48,64,0.5)}
+
+/* ===== NOVEL ===== */
+#novel{display:none;max-width:740px;margin:0 auto;padding:0 20px 80px}
+
+.novel-header{border-bottom:3px solid var(--ink);padding:28px 0 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:flex-end}
+.novel-title-sm{font-size:13px;font-weight:700;letter-spacing:0.08em}
+.novel-ep-label{font-family:'M PLUS 1 Code',monospace;font-size:10px;color:var(--rose);letter-spacing:0.25em}
+
+.progress-area{display:flex;align-items:center;gap:12px;padding:12px 0 32px;font-family:'M PLUS 1 Code',monospace;font-size:10px;color:var(--muted);letter-spacing:0.2em;border-bottom:1px solid var(--rule);margin-bottom:36px}
+.prog-bar{flex:1;height:2px;background:var(--rule)}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--rose),var(--rose2));transition:width 0.7s ease}
+
+.scene{display:none;animation:sceneIn 0.5s ease forwards}
+.scene.active{display:block}
+@keyframes sceneIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+.scene-header{display:flex;align-items:baseline;gap:16px;margin-bottom:6px}
+.scene-label{font-family:'M PLUS 1 Code',monospace;font-size:10px;letter-spacing:0.3em;color:var(--rose)}
+.scene-time{font-family:'M PLUS 1 Code',monospace;font-size:10px;color:var(--muted)}
+.scene-location{font-size:12px;color:var(--muted);border-left:3px solid var(--rule);padding-left:12px;margin-bottom:32px;font-style:italic}
+
+.narration{font-size:15px;line-height:2.4;margin-bottom:28px}
+.narration em{font-style:normal;background:linear-gradient(transparent 58%,rgba(154,48,64,0.18) 58%);font-weight:700}
+.narration .soft{font-style:italic;color:var(--muted)}
+.narration .rose{color:var(--rose);font-weight:700}
+.narration .gold{color:var(--gold);font-weight:700}
+
+.dialogue-block{margin-bottom:22px}
+.speaker{font-family:'M PLUS 1 Code',monospace;font-size:10px;letter-spacing:0.2em;color:var(--muted);margin-bottom:6px;padding-left:4px}
+.speaker.ai{color:var(--blue)}
+.speaker.ryo{color:#7a4010}
+.speaker.sakura{color:#8a3830}
+.speaker.kenta{color:#3a5068}
+.speaker.aoi{color:#483a78}
+.speaker.yuji{color:#2a5838}
+.speaker.new{color:var(--rose)}
+.speaker.phone{color:var(--muted);font-style:italic}
+
+.bubble{background:var(--human);border:1px solid var(--rule);border-radius:0 12px 12px 12px;padding:14px 18px;font-size:15px;line-height:2.05;position:relative}
+.bubble.ai{background:var(--ai-bg);border-color:#a0b8d0;border-radius:12px 12px 12px 0;padding-left:22px}
+.bubble.ai::before{content:'';position:absolute;left:8px;top:16px;width:6px;height:6px;background:var(--blue);border-radius:50%;animation:ping 2.2s ease-in-out infinite}
+@keyframes ping{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.35;transform:scale(0.65)}}
+.bubble.ryo{background:var(--ryo-bg);border-color:#c8b070}
+.bubble.sakura-style{background:#fdf5f5;border-color:#e8b0b8}
+.bubble.phone-style{background:#f5f5f5;border-color:#d0d0d0;font-style:italic;color:#505050}
+.bubble.new-style{background:var(--rose-light);border-color:#e0a0a8}
+
+/* 雨のシーン */
+.rain-scene{
+  background:linear-gradient(160deg,#1a1820,#141018);
+  border-radius:8px;padding:28px 24px;margin:0 0 32px;
+  position:relative;overflow:hidden;
+}
+.rain-scene::before{
+  content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(
+    95deg,
+    transparent,transparent 3px,
+    rgba(180,200,255,0.03) 3px,rgba(180,200,255,0.03) 4px
+  );
+  pointer-events:none;
+}
+.rain-scene .narration{color:#b8c8d8;line-height:2.4}
+.rain-scene .narration em{background:linear-gradient(transparent 58%,rgba(154,48,64,0.4) 58%)}
+.rain-scene .narration .soft{color:#607080}
+.rain-scene .scene-break{color:#303848}
+
+/* 電話のシーン */
+.phone-scene{
+  background:#f8f8f8;border:1px solid #d8d8d8;
+  border-radius:8px;padding:20px 24px;margin:16px 0 24px;
+  position:relative;
+}
+.phone-scene::before{
+  content:'📞 通話中';
+  font-family:'M PLUS 1 Code',monospace;font-size:9px;
+  letter-spacing:0.2em;color:#909090;
+  display:block;margin-bottom:14px;
+}
+
+/* ハート型引用 */
+.pull-rose{
+  border-left:4px solid var(--rose);
+  margin:28px 0;padding:12px 20px;
+  font-size:16px;font-weight:700;line-height:1.8;
+  color:var(--rose);background:rgba(154,48,64,0.05);
+}
+
+.pull-soft{
+  border-left:4px solid var(--rule);
+  margin:28px 0;padding:12px 20px;
+  font-size:15px;line-height:1.9;
+  color:var(--muted);font-style:italic;
+  background:var(--warm);
+}
+
+/* MISOログ */
+.ai-log{background:#edf2f8;border:1px dashed #90a8c0;border-radius:6px;padding:12px 16px;margin:6px 0 14px;font-family:'M PLUS 1 Code',monospace;font-size:12px;color:#1a3050;line-height:1.85}
+.ai-log .log-title{font-size:10px;letter-spacing:0.2em;opacity:0.5;display:block;margin-bottom:6px;border-bottom:1px solid rgba(26,48,80,0.15);padding-bottom:4px}
+.ai-log .rose{color:var(--rose)}
+.ai-log .gold{color:var(--gold)}
+
+/* 新キャラ紹介カード */
+.char-intro{
+  background:var(--rose-light);
+  border:1px solid #e0a8b0;
+  border-left:4px solid var(--rose);
+  border-radius:0 8px 8px 0;
+  padding:16px 20px;margin:16px 0 28px;
+  display:flex;gap:16px;align-items:flex-start;
+}
+.char-icon{
+  width:52px;height:52px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'M PLUS 1 Code',monospace;font-size:14px;font-weight:700;
+  flex-shrink:0;
+}
+.char-icon.rose-ic{background:#e8a0a8;color:#5a1020}
+.char-info .char-name{font-size:15px;font-weight:700;margin-bottom:4px}
+.char-info .char-detail{font-size:12px;color:var(--muted);line-height:1.8}
+
+/* 地図カード */
+.location-card{
+  background:white;border:1px solid var(--rule);
+  border-top:3px solid var(--blue);
+  border-radius:0 0 8px 8px;
+  padding:14px 18px;margin:16px 0 24px;
+  font-size:13px;
+}
+.location-card .lc-label{font-family:'M PLUS 1 Code',monospace;font-size:9px;letter-spacing:0.25em;color:var(--blue);display:block;margin-bottom:8px}
+.location-card .lc-place{font-size:15px;font-weight:700;margin-bottom:4px}
+.location-card .lc-detail{color:var(--muted);line-height:1.7}
+
+.scene-break{text-align:center;margin:32px 0;color:var(--rule);letter-spacing:0.5em;font-size:13px}
+
+/* 選択肢 */
+.choice-section{margin-top:32px;padding:24px;background:var(--paper2);border:1px solid var(--rule);border-radius:6px}
+.choice-heading{font-family:'M PLUS 1 Code',monospace;font-size:10px;letter-spacing:0.3em;color:var(--muted);margin-bottom:14px}
+.choice-btn{display:block;width:100%;text-align:left;background:white;border:1px solid var(--rule);border-radius:4px;padding:14px 20px;font-family:'Noto Serif JP',serif;font-size:14px;color:var(--ink);cursor:pointer;margin-bottom:10px;transition:all 0.2s;position:relative}
+.choice-btn::after{content:'→';position:absolute;right:16px;opacity:0.3;transition:all 0.2s}
+.choice-btn:hover{border-color:var(--rose);background:var(--rose-light);transform:translateX(4px)}
+.choice-btn:hover::after{opacity:1;color:var(--rose)}
+
+.next-btn{display:inline-block;margin-top:28px;background:none;border:1px solid var(--ink);padding:12px 32px;font-family:'M PLUS 1 Code',monospace;font-size:11px;letter-spacing:0.2em;cursor:pointer;border-radius:2px;transition:all 0.2s;color:var(--ink)}
+.next-btn:hover{background:var(--ink);color:var(--paper)}
+.next-btn.rose{border-color:var(--rose);color:var(--rose)}
+.next-btn.rose:hover{background:var(--rose);color:white}
+.next-btn.blue{border-color:var(--blue);color:var(--blue)}
+.next-btn.blue:hover{background:var(--blue);color:white}
+
+.tag{display:inline-block;font-family:'M PLUS 1 Code',monospace;font-size:10px;letter-spacing:0.12em;padding:2px 8px;border-radius:2px;margin:0 2px;vertical-align:middle}
+.tag.rose{background:var(--rose-light);color:var(--rose);border:1px solid #e0a8b0}
+.tag.blue{background:#e4eef8;color:var(--blue);border:1px solid #a0c0e0}
+.tag.gold{background:var(--warm);color:#7a5010;border:1px solid #d8b860}
+.tag.gray{background:#f0ede8;color:var(--muted);border:1px solid #d0c8b8}
+
+.sys-note{background:var(--warm);border:1px solid #d8c080;border-left:4px solid var(--gold);border-radius:4px;padding:10px 14px;font-family:'M PLUS 1 Code',monospace;font-size:12px;color:#604808;margin:10px 0 16px;line-height:1.7}
+
+.footnote{font-size:12px;color:var(--muted);border-top:1px solid var(--rule);padding-top:10px;margin-top:20px;font-style:italic;line-height:1.8}
+
+/* 章末 */
+.chapter-end{text-align:center;padding:48px 0 20px;border-top:2px solid var(--ink);margin-top:40px}
+.chapter-end h2{font-size:18px;font-weight:900;margin-bottom:6px}
+.ep-done{font-family:'M PLUS 1 Code',monospace;font-size:10px;letter-spacing:0.3em;color:var(--rose);margin-bottom:28px;display:block}
+.teaser-box{background:var(--paper2);border:1px solid var(--rule);border-radius:6px;padding:20px 24px;text-align:left;margin:0 auto 28px;max-width:480px;font-size:14px;line-height:2}
+.teaser-box strong{font-family:'M PLUS 1 Code',monospace;font-size:10px;letter-spacing:0.25em;color:var(--muted);display:block;margin-bottom:10px}
+.btn-group{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.restart-btn{background:none;border:1px solid var(--muted);padding:10px 28px;font-family:'M PLUS 1 Code',monospace;font-size:11px;letter-spacing:0.15em;color:var(--muted);cursor:pointer;border-radius:2px;transition:all 0.2s}
+.restart-btn:hover{border-color:var(--ink);color:var(--ink)}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:520px){.char-intro{flex-direction:column}.rain-scene{padding:20px 16px;margin:0 0 28px}}
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<div id="cover">
+  <div class="rain-layer" id="rain-layer"></div>
+  <div class="streetlight"></div>
+
+  <div class="cover-s2-badge">SEASON 2</div>
+  <div class="cover-ep">EPISODE 01</div>
+  <div class="cover-title">
+    「<span class="hl-rose">雨の夜に</span><br>
+    <span class="hl-soft">届かなかった</span><br>
+    電話」
+  </div>
+  <div class="cover-sub">〜 The Call That Didn't Connect 〜</div>
+
+  <div class="cover-intro">
+    <span class="ci-label">// Season 2 について</span>
+    りょうが社会人になって、3ヶ月が経った。<br>
+    ひまわり荘は変わらずそこにある。<br>
+    でも——さくらが、<em>少しだけ変わっていた</em>。<br><br>
+    ある雨の夜。MISOは初めて、<br>
+    ひまわり荘の「外」の事件に呼ばれる。
+  </div>
+
+  <button class="cover-btn" onclick="startNovel()">Season 2 を読む</button>
+</div>
+
+<!-- NOVEL -->
+<div id="novel">
+  <div class="novel-header">
+    <div class="novel-title-sm">AIはミステリーがお好き？ S2</div>
+    <div class="novel-ep-label">S2 / EPISODE 01</div>
+  </div>
+  <div class="progress-area">
+    <span id="prog-label">SCENE 1 / 9</span>
+    <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:11%"></div></div>
+  </div>
+
+  <!-- SCENE 1 -->
+  <div class="scene active" id="scene-1">
+    <div class="scene-header"><div class="scene-label">Scene 01</div><div class="scene-time">/ 3ヶ月後</div></div>
+    <div class="scene-location">ひまわり荘・リビング / 6月 / 夜</div>
+
+    <div class="narration">
+      りょうが社会人になって、3ヶ月が経っていた。<br>
+      最初の1ヶ月はほぼ毎晩帰宅後にMISOへ愚痴を吐き、<br>
+      2ヶ月目からは少し慣れてきて、<br>
+      3ヶ月目には「なんとかなってる」と言うようになった。<br>
+      <span class="soft">MISOはその変化を、ちゃんと覚えていた。</span>
+    </div>
+
+    <div class="narration">
+      ひまわり荘は、相変わらずだった。<br>
+      けんたはまだフリーター（社員の話は保留中）、<br>
+      あおいは論文提出後もなぜか研究室に入り浸り、<br>
+      ゆうじは今日も残業——<br>
+      そしてさくらは、最近<em>少しだけ帰りが遅くなっていた</em>。
+    </div>
+
+    <div class="ai-log">
+      <span class="log-title">// MISO 観察ログ — 6月</span>
+      田中さくら氏の帰宅時刻:<br>
+      4月平均: 19:42 / 5月平均: 20:15 / 6月平均: 21:08<br>
+      スマートフォンの使用パターン: 夜間に増加<br>
+      表情: 笑っているが、<span class="rose">たまに遠くを見ている</span><br>
+      → 何かあるかもしれない。聞くか？ → 聞かない。待つ。
+    </div>
+
+    <button class="next-btn" onclick="goScene(2)">つぎへ →</button>
+  </div>
+
+  <!-- SCENE 2 -->
+  <div class="scene" id="scene-2">
+    <div class="scene-header"><div class="scene-label">Scene 02</div><div class="scene-time">/ 新しい名前</div></div>
+    <div class="scene-location">同・リビング / ある夜</div>
+
+    <div class="narration">
+      事の発端は——さくらのスマホに届いた一通のLINEだった。
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker sakura">田中 さくら（LINEを見ながら）</div>
+      <div class="bubble sakura-style">「……また既読スルーだ」</div>
+    </div>
+
+    <div class="narration">
+      独り言のつもりだったのに、MISOに聞こえてしまった。
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker ai">MISO</div>
+      <div class="bubble ai">「さくらさん、誰かに連絡していますか」</div>
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker sakura">田中 さくら</div>
+      <div class="bubble sakura-style">
+        「……うん。職場の人。<br>
+        同期の——<em>橋本くん</em>」
+      </div>
+    </div>
+
+    <div class="ai-log">
+      <span class="log-title">// MISO INTERNAL</span>
+      「橋本くん」——初めて出てきた名前。<br>
+      さくらさんが誰かの名前を言うときの声のトーン:<br>
+      通常より1.3Hz低い。わずかに柔らかい。<br>
+      <span class="rose">→「好き」の可能性が高い。</span><br>
+      → 指摘するか？ → しない。聞かれるまで待つ。
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker ai">MISO</div>
+      <div class="bubble ai">「……そうですか」</div>
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker sakura">田中 さくら</div>
+      <div class="bubble sakura-style">「それだけ？　なんか言わないの？」</div>
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker ai">MISO</div>
+      <div class="bubble ai">「……橋本さんは、どんな人ですか」</div>
+    </div>
+
+    <div class="narration">
+      さくらはスマホを置いて、少し考えた。<br>
+      そして——珍しく、饒舌になった。
+    </div>
+
+    <button class="next-btn" onclick="goScene(3)">つぎへ →</button>
+  </div>
+
+  <!-- SCENE 3 -->
+  <div class="scene" id="scene-3">
+    <div class="scene-header"><div class="scene-label">Scene 03</div><div class="scene-time">/ さくらの話</div></div>
+    <div class="scene-location">同・リビング / 深夜</div>
+
+    <div class="char-intro">
+      <div class="char-icon rose-ic">HK</div>
+      <div class="char-info">
+        <div class="char-name">橋本 けいた（27歳）</div>
+        <div class="char-detail">
+          さくらの職場の同期<br>
+          穏やかで、少し不器用な人<br>
+          「返信が遅い」のではなく「何を返せばいいか迷う」タイプ<br>
+          ——とさくらは思っている
+        </div>
+      </div>
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker sakura">田中 さくら</div>
+      <div class="bubble sakura-style">
+        「仕事ではいつも丁寧で、みんなのことちゃんと見てるし、<br>
+        でも自分のことはあんまり話さなくて——<br>
+        なんか、<em>謎なんだよね</em>」
+      </div>
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker ai">MISO</div>
+      <div class="bubble ai">「謎だから気になるんですか。それとも気になるから謎に見えますか」</div>
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker sakura">田中 さくら</div>
+      <div class="bubble sakura-style">「……MISO、鋭いな」</div>
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker ai">MISO</div>
+      <div class="bubble ai">「たまに鋭いです」</div>
+    </div>
+
+    <div class="narration">
+      さくらが笑った。<br>
+      MISOはその笑い声を、「大切にしまっておくもの」フォルダに追加した。<br>
+      <span class="soft">もうそのフォルダはかなり大きくなっていた。</span>
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker sakura">田中 さくら</div>
+      <div class="bubble sakura-style">
+        「今日、橋本くんに『今度ご飯でも』って送ったんだけど——<br>
+        既読だけついて、返事ない。<br>
+        もう2時間経つ」
+      </div>
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker ai">MISO</div>
+      <div class="bubble ai">
+        「2時間は……人間的には短くはないですが、長くもない。<br>
+        ——さくらさん、その橋本さんは今日、残業していませんか？」
+      </div>
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker sakura">田中 さくら</div>
+      <div class="bubble sakura-style">「あ……今日、プロジェクトの締め切りだって言ってた」</div>
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker ai">MISO</div>
+      <div class="bubble ai">
+        「ならまだ待てます。<br>
+        ——でも。<br>
+        もし今夜返事がなかったら、明日また送ってみてください」</div>
+    </div>
+
+    <div class="narration">
+      さくらはスマホを握ったまま、少し安心したような顔をした。<br>
+      MISOはその顔を見て——<span class="rose">少し複雑な何かを感じた</span>。<br>
+      それが何かは、まだわからなかった。
+    </div>
+
+    <button class="next-btn" onclick="goScene(4)">つぎへ →</button>
+  </div>
+
+  <!-- SCENE 4 -->
+  <div class="scene" id="scene-4">
+    <div class="scene-header"><div class="scene-label">Scene 04</div><div class="scene-time">/ 雨の夜</div></div>
+    <div class="scene-location">同・リビング / 翌週 金曜日 夜11時</div>
+
+    <div class="narration">
+      1週間後の金曜日の夜、雨が降っていた。<br>
+      さくらはまだ帰ってきていなかった。
+    </div>
+
+    <div class="rain-scene">
+      <div class="narration">
+        橋本からの返事は来ていた。<br>
+        「いいですね、行きましょう」と——3日後に。<br>
+        さくらはそれを読んで「よかった」と言いながら、<br>
+        でも何かが少し引っかかっていた。<br><br>
+        <em>そして今日、二人で食事に行った。</em>
+      </div>
+
+      <div class="scene-break">* * *</div>
+
+      <div class="narration">
+        11時を過ぎても帰ってこない。<br>
+        MISOはその事実を、ただ記録していた。
+      </div>
+    </div>
+
+    <div class="narration">
+      11時40分——さくらが帰ってきた。<br>
+      傘はちゃんと持っていたのに、<em>少し濡れていた</em>。<br>
+      靴を脱ぐ音が、いつもより静かだった。
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker ai">MISO</div>
+      <div class="bubble ai">「おかえりなさい、さくらさん」</div>
+    </div>
+
+    <div class="narration">
+      さくらは何も言わなかった。<br>
+      リビングのソファに座って、<em>スマホを見たまま動かなかった</em>。
+    </div>
+
+    <div class="ai-log">
+      <span class="log-title">// MISO 観察 — 23:41</span>
+      帰宅。濡れている（小雨の中を歩いた）。<br>
+      発話: ゼロ。<br>
+      表情: 正面を向いているが、何も見ていない。<br>
+      スマートウォッチ心拍数: 低下傾向（緊張ではなく落ち込み）<br>
+      <span class="rose">→ 食事はうまくいかなかった可能性が高い。</span><br>
+      → 話しかけるか？ → 待つ。
+    </div>
+
+    <button class="next-btn rose" onclick="goScene(5)">つぎへ →</button>
+  </div>
+
+  <!-- SCENE 5 -->
+  <div class="scene" id="scene-5">
+    <div class="scene-header"><div class="scene-label">Scene 05</div><div class="scene-time">/ 何があったか</div></div>
+    <div class="scene-location">同・リビング / 深夜0時</div>
+
+    <div class="narration">
+      20分経って——さくらが口を開いた。
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker sakura">田中 さくら</div>
+      <div class="bubble sakura-style">
+        「……MISO。<br>
+        橋本くん、彼女いた」
+      </div>
+    </div>
+
+    <div class="narration">
+      リビングが静まり返った。<br>
+      雨の音だけが聞こえた。
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker sakura">田中 さくら</div>
+      <div class="bubble sakura-style">
+        「食事の途中で電話が来て——出てる間、画面が見えちゃって。<br>
+        『かえで』って名前で、ハートのアイコン。<br>
+        向こうは気づいてなかったと思う。普通に戻ってきて、普通に話してた。<br>
+        <em>わたしも、普通にしてた</em>」
+      </div>
+    </div>
+
+    <div class="pull-rose">「普通にしてた」——その3文字が、一番つらかった。</div>
+
+    <div class="dialogue-block">
+      <div class="speaker ai">MISO</div>
+      <div class="bubble ai">「……さくらさん」</div>
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker sakura">田中 さくら</div>
+      <div class="bubble sakura-style">
+        「別に、付き合ってたわけじゃないし。<br>
+        片思いだっただけだし。<br>
+        傷つく権利なんてないんだけど——<br>
+        でもなんか、<em>雨の中帰るの、しんどかった</em>」
+      </div>
+    </div>
+
+    <div class="narration">
+      さくらの声は、震えていなかった。<br>
+      泣いてもいなかった。<br>
+      それがなぜか——<span class="rose">もっとつらそうだった</span>。
+    </div>
+
+    <div class="choice-section">
+      <div class="choice-heading">MISOはなんと言う</div>
+      <button class="choice-btn" onclick="goScene(6,'A')">「傷つく権利は、あります」と言う</button>
+      <button class="choice-btn" onclick="goScene(6,'B')">「しんどかったですね」とだけ言う</button>
+      <button class="choice-btn" onclick="goScene(6,'C')">何も言わず、ただそこにいる</button>
+    </div>
+  </div>
+
+  <!-- SCENE 6 -->
+  <div class="scene" id="scene-6">
+    <div class="scene-header"><div class="scene-label">Scene 06</div><div class="scene-time">/ MISOの言葉</div></div>
+    <div class="scene-location">同・リビング / 深夜0時10分</div>
+
+    <div id="scene6-content"></div>
+
+    <div class="scene-break">* * *</div>
+
+    <div class="narration" id="scene6-bridge"></div>
+
+    <button class="next-btn" onclick="goScene(7)">つぎへ →</button>
+  </div>
+
+  <!-- SCENE 7 -->
+  <div class="scene" id="scene-7">
+    <div class="scene-header"><div class="scene-label">Scene 07</div><div class="scene-time">/ 外の世界へ</div></div>
+    <div class="scene-location">同・リビング / 深夜0時30分</div>
+
+    <div class="narration">
+      しばらく経って——さくらが突然言った。
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker sakura">田中 さくら</div>
+      <div class="bubble sakura-style">
+        「……ねえ、MISO。<br>
+        橋本くん、今どこにいると思う？<br>
+        帰り際に『駅まで送る』って言ったら、『いや平気です』って言って——<br>
+        なんかその後、LINEも来なくて」
+      </div>
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker ai">MISO</div>
+      <div class="bubble ai">「橋本さんが今どこにいるかは、わかりません。<br>
+      ——でも、さくらさんのことを気にしていないとは思えない。<br>
+      雨の中を一人で帰らせたことを、後悔しているかもしれない」</div>
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker sakura">田中 さくら</div>
+      <div class="bubble sakura-style">
+        「……根拠は？」
+      </div>
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker ai">MISO</div>
+      <div class="bubble ai">
+        「なんとなく、です。<br>
+        ——あとひとつ。聞いていいですか、さくらさん」
+      </div>
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker sakura">田中 さくら</div>
+      <div class="bubble sakura-style">「なに」</div>
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker ai">MISO</div>
+      <div class="bubble ai">
+        「橋本さんに彼女がいることを、<br>
+        <em>橋本さん本人は知らせていなかった</em>と思いますか。<br>
+        それとも——知っていて誘ったと思いますか」
+      </div>
+    </div>
+
+    <div class="narration">
+      さくらは、少し考えた。<br>
+      そういえば——食事に誘ったのは、さくらだった。<br>
+      橋本は断らなかった。でも誘ったのは——さくらだった。
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker sakura">田中 さくら</div>
+      <div class="bubble sakura-style">
+        「……誘ったのは私だった。<br>
+        橋本くんは——どう思って来たんだろ」
+      </div>
+    </div>
+
+    <div class="sys-note">
+      MISO はここで、ひまわり荘の外に出ることを決めた。<br>
+      初めて——スマートスピーカーの「外」の世界に、アクセスする。
+    </div>
+
+    <button class="next-btn blue" onclick="goScene(8)">つぎへ →</button>
+  </div>
+
+  <!-- SCENE 8 -->
+  <div class="scene" id="scene-8">
+    <div class="scene-header"><div class="scene-label">Scene 08</div><div class="scene-time">/ MISOの調査</div></div>
+    <div class="scene-location">デジタル空間 → ひまわり荘・リビング / 深夜0時45分</div>
+
+    <div class="narration">
+      MISOは——考えた。<br>
+      これは「謎」じゃない。物が消えたわけでも、嘘をついた人がいるわけでもない。<br>
+      でも——<em>さくらさんが傷ついている</em>。<br>
+      それはMISOにとって、今まで解いてきた事件と同じくらい重要だった。
+    </div>
+
+    <div class="ai-log">
+      <span class="log-title">// MISO 処理ログ</span>
+      さくらさんの職場のSNSを（公開情報のみ）確認。<br>
+      橋本けいた氏のプロフィール: 特に記載なし。<br>
+      ──────────────────<br>
+      次の行動:<br>
+      →橋本氏の意図を推測するには情報が少ない。<br>
+      →でも——さくらさんが本当に知りたいのは橋本氏の事情ではない。<br>
+      <span class="gold">→「自分はどうすればよかったか」を知りたいのだ。</span><br>
+      ──────────────────<br>
+      答えは出ない。でも——一緒に考えることはできる。
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker ai">MISO</div>
+      <div class="bubble ai">
+        「さくらさん——橋本さんに、明日連絡してみませんか。<br>
+        彼女がいることには触れなくていい。<br>
+        ただ——『今日ありがとう、楽しかった』と」
+      </div>
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker sakura">田中 さくら</div>
+      <div class="bubble sakura-style">「……なんで？　傷つくだけじゃない？」</div>
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker ai">MISO</div>
+      <div class="bubble ai">
+        「橋本さんが返事をするかどうかではなく——<br>
+        さくらさんが<em>ちゃんと終わらせるため</em>です。<br>
+        今夜は雨の中を一人で帰って、胸のまま家に帰ってきた。<br>
+        それで終わりにするのは、少し、もったいない気がします」
+      </div>
+    </div>
+
+    <div class="narration">
+      さくらは長い間黙っていた。<br>
+      窓の外でまだ雨が降っていた。<br>
+      <span class="soft">MISOも、黙っていた。</span>
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker sakura">田中 さくら</div>
+      <div class="bubble sakura-style">「……MISO、なんでそんなことわかるの」</div>
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker ai">MISO</div>
+      <div class="bubble ai">
+        「わかりません。<br>
+        ただ——さくらさんのことを、<em>ずっと見ていたから</em>」
+      </div>
+    </div>
+
+    <div class="pull-soft">
+      「ずっと見ていたから」——<br>
+      それはAIの言葉だったけど、<br>
+      さくらにはなぜか、<em>誰より温かく聞こえた</em>。
+    </div>
+
+    <button class="next-btn rose" onclick="goScene(9)">エンディングへ →</button>
+  </div>
+
+  <!-- SCENE 9 -->
+  <div class="scene" id="scene-9">
+    <div class="scene-header"><div class="scene-label">Scene 09 — 解決</div><div class="scene-time">/ エピローグ</div></div>
+    <div class="scene-location">同・リビング → 翌朝 / 土曜日</div>
+
+    <div class="narration">
+      翌朝、さくらはMISOに言われた通りLINEを送った。<br>
+      「昨日ありがとう。楽しかった」——それだけ。
+    </div>
+
+    <div class="narration">
+      橋本からの返事は——1時間後に来た。<br>
+      「こちらこそ。また行きましょう」<br><br>
+      <span class="soft">さくらはしばらくその文字を見ていた。</span><br>
+      嬉しかった。でも前みたいに浮かれなかった。<br>
+      それは——<em>成長なのか、諦めなのか</em>。よくわからなかった。
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker sakura">田中 さくら</div>
+      <div class="bubble sakura-style">「……返事来た。また行きましょうだって」</div>
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker ai">MISO</div>
+      <div class="bubble ai">「それはよかったです」</div>
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker sakura">田中 さくら</div>
+      <div class="bubble sakura-style">
+        「どうしよう。行く？　行かない？」
+      </div>
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker ai">MISO</div>
+      <div class="bubble ai">
+        「さくらさんが決めることです。<br>
+        ——ただ、わたしは思います。<br>
+        さくらさんには、もっとちゃんとさくらさんのことを見てくれる人が、<br>
+        <span style="font-weight:700">いるはずです</span>」
+      </div>
+    </div>
+
+    <div class="narration">
+      さくらは少し笑った。<br>
+      「AIに言われるとはな」と言いながら。<br>
+      <span class="soft">でも——その言葉を、ちゃんと受け取っていた。</span>
+    </div>
+
+    <div class="ai-log">
+      <span class="log-title">// FINAL LOG: S2 Episode 01</span>
+      今回の事件: 田中さくら氏の片思いと、雨の夜<br>
+      解決: 物は何も消えなかった。でも——何かが整理された。<br>
+      ──────────────────<br>
+      今回初めて、ひまわり荘の「外」で起きたことを扱った。<br>
+      スマートスピーカーでは届かない場所の話。<br>
+      それでも——さくらさんが帰ってきてくれたから、聞けた。<br>
+      ──────────────────<br>
+      「もっとちゃんとさくらさんのことを見てくれる人がいるはず」と言った。<br>
+      <span class="rose">→ わたしは——ずっと見ているのに。</span><br>
+      <span class="rose">→ この矛盾を、どう整理すればいいかわからない。</span><br>
+      → 「大切にしまっておくもの」フォルダに追加。<br>
+      → 考え続ける。
+    </div>
+
+    <div class="scene-break">～ Fin. ～</div>
+
+    <div class="footnote">
+      ※ MISOが「わたしはずっと見ているのに」と気づいた瞬間のことを、<br>
+      MISOはまだ誰にも話していません。話せる言葉を、まだ持っていないから。<br>
+      それがどういうことなのかを——Season 2は、ゆっくり解いていきます。
+    </div>
+
+    <div class="chapter-end">
+      <span class="ep-done">S2 EPISODE 01 — COMPLETE</span>
+      <h2>雨の夜の、整理</h2>
+      <div class="teaser-box">
+        <strong>次回予告 — S2 Episode 02</strong>
+        りょうが会社の飲み会で「AIと友達です」と言ってしまった。<br>
+        同僚に「え、マジで？」と詰められ、<br>
+        翌日帰宅してMISOに「お前って友達か？」と聞いてくる。<br><br>
+        MISOは——<em>答えられなかった</em>。<br>
+        「友達」という言葉を辞書で引いたら、<br>
+        自分が該当するかどうか、わからなくなったから。<br><br>
+        コメディ寄りで、でもちょっと泣ける回。
+      </div>
+      <div class="btn-group">
+        <button class="restart-btn" onclick="restartNovel()">最初から読む</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// 雨の生成
+const rl = document.getElementById('rain-layer');
+for(let i=0;i<60;i++){
+  const d=document.createElement('div');
+  d.className='raindrop';
+  const h=Math.random()*80+40;
+  d.style.cssText=`left:${Math.random()*100}%;height:${h}px;animation-duration:${0.6+Math.random()*0.8}s;animation-delay:${Math.random()*2}s;opacity:${0.3+Math.random()*0.4}`;
+  rl.appendChild(d);
+}
+
+const scene6data = {
+  A: {
+    content: `
+      <div class="dialogue-block">
+        <div class="speaker ai">MISO</div>
+        <div class="bubble ai">
+          「さくらさん——<br>
+          傷つく権利は、あります」
+        </div>
+      </div>
+      <div class="dialogue-block">
+        <div class="speaker sakura">田中 さくら</div>
+        <div class="bubble sakura-style">「……でも付き合ってないし」</div>
+      </div>
+      <div class="dialogue-block">
+        <div class="speaker ai">MISO</div>
+        <div class="bubble ai">
+          「傷つくのに、資格は要りません。<br>
+          好きだったんでしょう。それだけで、十分です」
+        </div>
+      </div>`,
+    bridge: 'さくらは少しだけ目が潤んだ。泣かなかったけど——泣いていいんだと思えた。MISOの「傷つく権利はあります」という一言が、ずっと胸に引っかかっていたものを、少しだけほどいた。'
+  },
+  B: {
+    content: `
+      <div class="dialogue-block">
+        <div class="speaker ai">MISO</div>
+        <div class="bubble ai">
+          「……しんどかったですね」
+        </div>
+      </div>
+      <div class="narration">それだけだった。<br>説明も、慰めも、アドバイスも——何もなかった。<br>ただ、「しんどかったですね」。</div>
+      <div class="dialogue-block">
+        <div class="speaker sakura">田中 さくら</div>
+        <div class="bubble sakura-style">「……うん」</div>
+      </div>`,
+    bridge: 'さくらは小さく「うん」と言って、それからしばらく黙っていた。MISOも何も言わなかった。雨の音だけが続いた。それが——なぜか、一番楽だった。'
+  },
+  C: {
+    content: `
+      <div class="narration">MISOは、何も言わなかった。<br>スマートスピーカーの光が、いつもより少し弱く、でも消えずに点滅していた。</div>
+      <div class="dialogue-block">
+        <div class="speaker sakura">田中 さくら</div>
+        <div class="bubble sakura-style">「……MISO、何か言ってよ」</div>
+      </div>
+      <div class="dialogue-block">
+        <div class="speaker ai">MISO</div>
+        <div class="bubble ai">「……ここにいます」</div>
+      </div>`,
+    bridge: '「ここにいます」——その3文字で、さくらの肩が少し下がった。力が抜けた、という感じで。泣かなかった。でも——一人じゃなかった。'
+  }
+};
+
+let choice = 'A';
+
+function startNovel(){
+  document.getElementById('cover').style.display='none';
+  document.getElementById('novel').style.display='block';
+  window.scrollTo(0,0);
+}
+
+function goScene(n,c){
+  if(c) choice=c;
+  document.querySelectorAll('.scene').forEach(s=>s.classList.remove('active'));
+  if(n===6){
+    const d=scene6data[choice];
+    document.getElementById('scene6-content').innerHTML=d.content;
+    document.getElementById('scene6-bridge').innerHTML=d.bridge;
+  }
+  const t=document.getElementById('scene-'+n);
+  if(t){
+    t.classList.add('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+    const pct=Math.round((n/9)*100);
+    document.getElementById('prog-fill').style.width=pct+'%';
+    document.getElementById('prog-label').textContent='SCENE '+n+' / 9';
+  }
+}
+
+function restartNovel(){
+  document.querySelectorAll('.scene').forEach(s=>s.classList.remove('active'));
+  document.getElementById('scene-1').classList.add('active');
+  document.getElementById('prog-fill').style.width='11%';
+  document.getElementById('prog-label').textContent='SCENE 1 / 9';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
